@@ -1,5 +1,7 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -79,17 +81,77 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+       BufferedReader bufferedreader=new BufferedReader(new FileReader(fileName));
+       String line;
+       String [] words;
+       int counter=0;
+       String norm;
+        Boolean added=false;
+       String[] norWords=new String[MAX_VOCABULARY_SIZE];
+       while((line=bufferedreader.readLine())!=null&&counter<MAX_VOCABULARY_SIZE)
+       {
+        words=line.trim().split("\\s+");
+        for (int i=0;i<words.length;i++)
+        {   if (counter==MAX_VOCABULARY_SIZE)
+                break;
+            norm=normalizeWord(words[i]);
+            if (norm!=null)
+           { 
+                added=false;
+                for (int j=0;j<counter;j++)
+                {
+                if (norm.equals(norWords[j]))
+                    added=true;
+                }
+                if (added==false)
+                {
+                norWords[counter]=norm;
+                counter++;
+                }
+        }
+
+            
+        }
+       }
+       bufferedreader.close();
+       String[] fArray=new String[counter];
+        for (int i=0;i<counter;i++)
+            fArray[i]=norWords[i];
+        return fArray;
     }
+
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+       BufferedReader bufferedreader=new BufferedReader(new FileReader(fileName));
+        String line;
+        String[] words;
+        int x,y;
+        String tempA,tempB;
+        int[][] cntArray=new int[vocabulary.length][vocabulary.length];
+        while((line=bufferedreader.readLine())!=null)
+        {
+            words=line.trim().split("\\s+");
+            for (int i=0;i<words.length-1;i++)
+            {
+                tempA=normalizeWord(words[i]);
+                tempB=normalizeWord(words[i+1]);
+                if (tempA!=null&&tempB!=null)
+                {
+                    x=findIndex(vocabulary, tempA);
+                    y=findIndex(vocabulary, tempB);
+                    if (x!=ELEMENT_NOT_FOUND&&y!=ELEMENT_NOT_FOUND)
+                    {
+                        cntArray[x][y]++;
+                    }
+                }
+            }
+        }
+        bufferedreader.close();
+        return cntArray;
     }
 
     /*
