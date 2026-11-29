@@ -192,7 +192,7 @@ public class BigramModel {
         mVocabulary=new String[vocSize];
         while ((line=bufferedReader.readLine())!=null)
         {
-           if (!line.trim().isEmpty())
+           if (line.trim().isEmpty())
             continue;
             words=line.trim().split(",");
             mVocabulary[Integer.parseInt(words[0])]=words[1];
@@ -222,9 +222,39 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
-    }
+        boolean check=false;
+        if (sentence.equals(""))
+            return true;
+        if(sentence.indexOf(" ")==-1)
+        {
+            for (int i=0;i<mVocabulary.length;i++)
+            {
+                if (mVocabulary[i].equals(sentence))
+                    check=true;
+            }
+            return check;
+        }
+        String[] words=sentence.trim().split(" ");
+        for (int i=0;i<(words.length)-1;i++)
+        {
+            int i1=getWordIndex(words[i]);
+            int i2=getWordIndex(words[i+1]);
+            if (i1==-1||i2==-1)
+                return false;
+            else
+            {
+                if (mBigramCounts[i1][i2]>0)
+                    check=true;
+                else
+                    return false;
+            }
+        }
+    return check;
+        }
+        
+
+
+
 
     ///////////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
