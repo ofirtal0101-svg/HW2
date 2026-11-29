@@ -184,7 +184,35 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        BufferedReader bufferedReader=new BufferedReader(new FileReader(fileName+VOC_FILE_SUFFIX));
+        String line;
+        String[] words;
+        line=bufferedReader.readLine();
+        int vocSize=Integer.parseInt(line.split(" ")[0]);
+        mVocabulary=new String[vocSize];
+        while ((line=bufferedReader.readLine())!=null)
+        {
+           if (!line.trim().isEmpty())
+            continue;
+            words=line.trim().split(",");
+            mVocabulary[Integer.parseInt(words[0])]=words[1];
+        }
+        bufferedReader.close();
+        bufferedReader=new BufferedReader(new FileReader(fileName+COUNTS_FILE_SUFFIX));
+        mBigramCounts=new int[vocSize][vocSize];
+        while ((line=bufferedReader.readLine())!=null) {
+            if (line!=null)
+            {
+            if (line.trim().isEmpty())
+            {
+                continue;
+            }
+            words = line.trim().split("[,:]");
+            mBigramCounts[Integer.parseInt(words[0])][Integer.parseInt(words[1])]=Integer.parseInt(words[2]);
+        }
+        }
+        bufferedReader.close();
+
     }
 
     /*
